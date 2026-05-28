@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Библиотека слайдов</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; }
+        h2 { margin-bottom: 20px; color: #1a73e8; font-size: 18px; }
+        .search { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+        .slide { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .preview { width: 100%; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; }
+        .title { font-weight: 600; margin-bottom: 5px; }
+        .cat { font-size: 12px; color: #1a73e8; margin-bottom: 10px; }
+        button { background: #1a73e8; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 14px; }
+        button:hover { background: #1557b0; }
+        .status { margin-top: 15px; padding: 10px; background: #e8f0fe; border-radius: 8px; display: none; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <h2>📚 Библиотека слайдов</h2>
+    <input type="text" class="search" id="search" placeholder="🔍 Поиск...">
+    <div id="slidesList"></div>
+    <div id="status" class="status"></div>
+
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <script>
+        Office.onReady(function() {
+            loadSlides();
+        });
+
+        const slides = [
+            { id: 1, title: "Стратегия 2025", cat: "Стратегия", emoji: "📊" },
+            { id: 2, title: "Квартальные результаты", cat: "Аналитика", emoji: "📈" },
+            { id: 3, title: "Дорожная карта", cat: "Планирование", emoji: "🗺️" },
+            { id: 4, title: "SWOT-анализ", cat: "Аналитика", emoji: "⚖️" },
+            { id: 5, title: "Финансовая модель", cat: "Финансы", emoji: "💰" },
+            { id: 6, title: "Команда проекта", cat: "Организация", emoji: "👥" }
+        ];
+
+        function loadSlides() {
+            render(slides);
+        }
+
+        function render(data) {
+            const container = document.getElementById('slidesList');
+            container.innerHTML = '';
+            data.forEach(slide => {
+                container.innerHTML += `
+                    <div class="slide">
+                        <div class="preview">${slide.emoji}</div>
+                        <div class="title">${slide.title}</div>
+                        <div class="cat">${slide.cat}</div>
+                        <button onclick="insertSlide(${slide.id})">+ Вставить слайд</button>
+                    </div>
+                `;
+            });
+        }
+
+        function insertSlide(id) {
+            const slide = slides.find(s => s.id === id);
+            const status = document.getElementById('status');
+            status.style.display = 'block';
+            status.innerHTML = `✅ Слайд "${slide.title}" готов к вставке!<br><small>(Для пилота: реальная вставка через PowerPoint API)</small>`;
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        document.getElementById('search').addEventListener('input', function(e) {
+            const q = e.target.value.toLowerCase();
+            const filtered = slides.filter(s => 
+                s.title.toLowerCase().includes(q) || 
+                s.cat.toLowerCase().includes(q)
+            );
+            render(filtered);
+        });
+    </script>
+</body>
+</html>
